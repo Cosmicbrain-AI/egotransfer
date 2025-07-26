@@ -1,0 +1,58 @@
+# Unified Training Pipeline Configuration
+# This file configures the training of both GR00T and ACT models
+
+# Device configuration
+device: 'cpu'  # Options: 'cpu', 'cuda', 'mps' (for Apple Silicon)
+
+# Training stages - set to false to skip
+convert_data: true      # Convert HDF5 data to GR00T LeRobot format
+train_act: true         # Train ACT model using human-policy pipeline
+train_gr00t: true       # Fine-tune GR00T model on converted data
+train_fusion: true      # Create and test fusion policy
+
+# Data paths
+hdf5_data_dir: 'CosmicBrain_HumanPolicy-main/data/recordings/processed'
+dataset_name: 'human_policy_converted'
+converted_data_dir: './converted_data'
+
+# ACT Training Configuration
+act_training:
+  batch_size: 8
+  num_epochs: 1000
+  lr: 0.0001
+  chunk_size: 100
+  seed: 0
+  dataset_json_path: 'CosmicBrain_HumanPolicy-main/hdt/configs/datasets/mujoco_sim.json'
+  model_cfg_path: 'CosmicBrain_HumanPolicy-main/hdt/configs/models/act_resnet.yaml'
+  cond_mask_prob: 0.1
+  human_slow_down_factor: 4
+  # load_pretrained_path: null  # Optional path to pretrained ACT model
+
+# GR00T Training Configuration
+gr00t_training:
+  model_path: 'nvidia/GR00T-N1.5-3B'  # Hugging Face model path
+  batch_size: 4
+  num_epochs: 100
+  lr: 0.00001  # Lower learning rate for fine-tuning
+
+# Fusion Policy Configuration
+fusion_training:
+  act_config_path: 'CosmicBrain_HumanPolicy-main/hdt/configs/models/act_resnet.yaml'
+  confidence_threshold: 0.7
+  
+# Experiment Settings
+experiment:
+  name: 'gr00t_act_fusion'
+  log_level: 'INFO'
+  save_intermediate: true
+  
+# Hardware Specific Settings
+hardware:
+  # Reduce batch sizes for limited VRAM
+  low_memory_mode: false
+  
+  # CPU specific settings
+  cpu_threads: null  # null = auto-detect
+  
+  # For Apple Silicon (MPS)
+  mps_fallback: true  # Fallback to CPU if MPS fails
