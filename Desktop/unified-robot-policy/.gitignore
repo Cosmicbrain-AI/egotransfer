@@ -179,4 +179,11 @@ cython_debug/
 # where we store human data
 data/recordings/
 
+# Model checkpoints and large files
+mujoco_sim_test_resnet_100cs_fast_ckpt/
+*.ckpt
+*.bin
+*.pkl
+*.pt
+
 
