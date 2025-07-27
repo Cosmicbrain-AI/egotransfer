@@ -1,0 +1,112 @@
+# Video-to-LeRobot Pipeline Configuration
+
+# Model Configuration
+model:
+  # Model type: "hdt" or "groot"
+  type: "hdt"
+  
+  # HDT Model Settings
+  hdt:
+    model_path: "./checkpoints/hdt_model.ckpt"
+    config_path: "./config/hdt_config.yaml"
+    action_chunk_size: 64
+    state_dim: 128
+    
+  # GR00T Model Settings  
+  groot:
+    model_path: "nvidia/GR00T-N1.5-3B"  # HuggingFace model or local path
+    embodiment_tag: "gr1"  # Robot embodiment type
+    denoising_steps: 4
+    action_horizon: 16
+
+# Video Processing Configuration
+video:
+  # Target FPS for processing (set to null to keep original)
+  target_fps: 10.0
+  
+  # Maximum duration to process per video (seconds)
+  max_duration: 30.0
+  
+  # Temporal subsampling factor
+  subsample_factor: 1
+  
+  # Keyframe extraction settings
+  keyframe_extraction:
+    enabled: true
+    method: "uniform"  # "uniform" or "adaptive"
+    num_keyframes: 10
+
+# Action Processing Configuration
+action_processing:
+  # Temporal smoothing
+  smoothing:
+    enabled: true
+    window_size: 3
+    
+  # Velocity limits
+  velocity_limits:
+    enabled: true
+    max_velocity: 2.0  # rad/s or m/s depending on action space
+    
+  # Acceleration limits
+  acceleration_limits:
+    enabled: true
+    max_acceleration: 5.0  # rad/s² or m/s² depending on action space
+
+# Data Output Configuration
+output:
+  # Base output directory
+  base_dir: "./lerobot_data"
+  
+  # Episode naming
+  episode_naming:
+    prefix: "human_policy"
+    include_timestamp: true
+    include_video_name: true
+    
+  # Data format settings
+  format:
+    image_compression: "gzip"
+    video_fps: 10
+    video_format: "mp4"
+    
+  # LeRobot compatibility
+  lerobot:
+    create_parquet: true
+    create_videos: true
+    create_metadata: true
+
+# Device Configuration
+device:
+  # Computing device: "cuda", "cpu", or "auto"
+  type: "auto"
+  
+  # CUDA settings (if using GPU)
+  cuda:
+    memory_fraction: 0.8
+    allow_growth: true
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_to_file: true
+  log_file: "./logs/pipeline.log"
+
+# Pipeline Behavior
+pipeline:
+  # Continue processing on errors
+  continue_on_error: true
+  
+  # Create backup of original data
+  create_backup: false
+  
+  # Validation settings
+  validation:
+    enabled: true
+    check_action_bounds: true
+    check_image_quality: true
+    
+  # Batch processing
+  batch:
+    max_parallel: 4
+    chunk_size: 10

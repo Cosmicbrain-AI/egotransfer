@@ -1,0 +1,256 @@
+
+        <mujoco model="human_demo_recreation">
+            <compiler angle="radian" meshdir="." texturedir="."/>
+            
+            <option timestep="0.01" iterations="50" solver="PGS" gravity="0 0 -9.81"/>
+            
+            <visual>
+                <global offwidth="1920" offheight="1080"/>
+                <quality shadowsize="4096"/>
+                <map fogstart="3" fogend="5" force="0.1"/>
+            </visual>
+            
+            <asset>
+                <!-- Environment textures -->
+                <texture name="wood_floor" type="2d" builtin="checker" width="512" height="512" 
+                         rgb1="0.6 0.4 0.2" rgb2="0.7 0.5 0.3"/>
+                <material name="floor_mat" texture="wood_floor" texrepeat="10 10" reflectance="0.1"/>
+                
+                <!-- Robot materials -->
+                <material name="robot_torso" rgba="0.3 0.3 0.3 1"/>
+                <material name="robot_head" rgba="0.8 0.8 0.9 1"/>
+                <material name="robot_arm" rgba="0.2 0.6 0.9 1"/>
+                <material name="robot_joint" rgba="0.9 0.3 0.3 1"/>
+                <material name="robot_hand" rgba="0.9 0.7 0.2 1"/>
+                
+                <!-- Object materials -->
+                <material name="object" rgba="0.8 0.2 0.2 1"/>
+            </asset>
+            
+            <worldbody>
+                <!-- Environment -->
+                <geom name="floor" type="plane" size="5 5 0.1" material="floor_mat"/>
+                
+                <!-- Lighting -->
+                <light pos="2 2 4" dir="-1 -1 -2" castshadow="true"/>
+                <light pos="-2 2 4" dir="1 -1 -2" castshadow="true"/>
+                <light pos="0 -2 3" dir="0 1 -1" castshadow="false"/>
+                
+                <!-- Table/workspace -->
+                <body name="table" pos="0 0 0.4">
+                    <geom name="table_top" type="box" size="0.6 0.4 0.02" rgba="0.6 0.4 0.2 1"/>
+                    <geom name="table_leg1" type="cylinder" size="0.03 0.4" pos="0.5 0.3 -0.4" rgba="0.4 0.2 0.1 1"/>
+                    <geom name="table_leg2" type="cylinder" size="0.03 0.4" pos="0.5 -0.3 -0.4" rgba="0.4 0.2 0.1 1"/>
+                    <geom name="table_leg3" type="cylinder" size="0.03 0.4" pos="-0.5 0.3 -0.4" rgba="0.4 0.2 0.1 1"/>
+                    <geom name="table_leg4" type="cylinder" size="0.03 0.4" pos="-0.5 -0.3 -0.4" rgba="0.4 0.2 0.1 1"/>
+                </body>
+                
+                <!-- Objects to interact with -->
+                <body name="object1" pos="0.2 0.1 0.45">
+                    <geom name="obj1" type="box" size="0.03 0.03 0.03" material="object"/>
+                    <joint name="obj1_free" type="free"/>
+                </body>
+                
+                <body name="object2" pos="-0.1 0.15 0.45">
+                    <geom name="obj2" type="cylinder" size="0.025 0.04" material="object"/>
+                    <joint name="obj2_free" type="free"/>
+                </body>
+                
+                <!-- Humanoid Robot -->
+                <body name="robot_base" pos="0 -0.5 0.85">
+                    <!-- Torso -->
+                    <geom name="torso" type="capsule" size="0.12 0.25" material="robot_torso"/>
+                    <joint name="base_free" type="free"/>
+                    
+                    <!-- Head -->
+                    <body name="head" pos="0 0 0.35">
+                        <geom name="head_geom" type="sphere" size="0.1" material="robot_head"/>
+                        <joint name="head_pan" type="hinge" axis="0 0 1" range="-1.57 1.57"/>
+                        <joint name="head_tilt" type="hinge" axis="0 1 0" range="-0.78 0.78"/>
+                        
+                        <!-- Eyes -->
+                        <geom name="eye_left" type="sphere" size="0.02" pos="0.03 0.06 0.02" rgba="0.1 0.1 0.9 1"/>
+                        <geom name="eye_right" type="sphere" size="0.02" pos="-0.03 0.06 0.02" rgba="0.1 0.1 0.9 1"/>
+                    </body>
+                    
+                    <!-- Left Arm -->
+                    <body name="left_shoulder_base" pos="0 0.18 0.15">
+                        <geom name="left_shoulder" type="sphere" size="0.07" material="robot_joint"/>
+                        <joint name="left_shoulder_pitch" type="hinge" axis="0 1 0" range="-3.14 3.14"/>
+                        <joint name="left_shoulder_roll" type="hinge" axis="1 0 0" range="-1.57 1.57"/>
+                        <joint name="left_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.57 1.57"/>
+                        
+                        <body name="left_upper_arm" pos="0 0.22 0">
+                            <geom name="left_upper_arm_geom" type="capsule" size="0.045 0.15" material="robot_arm"/>
+                            
+                            <body name="left_elbow_base" pos="0 0.25 0">
+                                <geom name="left_elbow" type="sphere" size="0.06" material="robot_joint"/>
+                                <joint name="left_elbow" type="hinge" axis="1 0 0" range="0 2.5"/>
+                                
+                                <body name="left_forearm" pos="0 0.18 0">
+                                    <geom name="left_forearm_geom" type="capsule" size="0.04 0.12" material="robot_arm"/>
+                                    
+                                    <body name="left_wrist_base" pos="0 0.18 0">
+                                        <geom name="left_wrist" type="sphere" size="0.05" material="robot_joint"/>
+                                        <joint name="left_wrist_pitch" type="hinge" axis="0 1 0" range="-1.57 1.57"/>
+                                        <joint name="left_wrist_roll" type="hinge" axis="1 0 0" range="-1.57 1.57"/>
+                                        <joint name="left_wrist_yaw" type="hinge" axis="0 0 1" range="-1.57 1.57"/>
+                                        
+                                        <body name="left_hand" pos="0 0.08 0">
+                                            <geom name="left_palm" type="box" size="0.04 0.07 0.02" material="robot_hand"/>
+                                            
+                                            <!-- Left fingers -->
+                                            <body name="left_thumb" pos="0.035 0.04 0">
+                                                <geom name="left_thumb_seg1" type="capsule" size="0.012 0.02" material="robot_joint"/>
+                                                <joint name="left_thumb_base" type="hinge" axis="0 0 1" range="0 1.2"/>
+                                                <body name="left_thumb_tip" pos="0.02 0.02 0">
+                                                    <geom name="left_thumb_seg2" type="capsule" size="0.01 0.015" material="robot_joint"/>
+                                                    <joint name="left_thumb_tip" type="hinge" axis="1 0 0" range="0 1.0"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="left_index" pos="0.02 0.07 0">
+                                                <geom name="left_index_seg1" type="capsule" size="0.01 0.025" material="robot_joint"/>
+                                                <joint name="left_index_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="left_index_tip" pos="0 0.025 0">
+                                                    <geom name="left_index_seg2" type="capsule" size="0.008 0.02" material="robot_joint"/>
+                                                    <joint name="left_index_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="left_middle" pos="0 0.075 0">
+                                                <geom name="left_middle_seg1" type="capsule" size="0.01 0.028" material="robot_joint"/>
+                                                <joint name="left_middle_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="left_middle_tip" pos="0 0.028 0">
+                                                    <geom name="left_middle_seg2" type="capsule" size="0.008 0.022" material="robot_joint"/>
+                                                    <joint name="left_middle_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="left_ring" pos="-0.02 0.07 0">
+                                                <geom name="left_ring_seg1" type="capsule" size="0.01 0.025" material="robot_joint"/>
+                                                <joint name="left_ring_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="left_ring_tip" pos="0 0.025 0">
+                                                    <geom name="left_ring_seg2" type="capsule" size="0.008 0.02" material="robot_joint"/>
+                                                    <joint name="left_ring_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                    
+                    <!-- Right Arm (mirrored) -->
+                    <body name="right_shoulder_base" pos="0 -0.18 0.15">
+                        <geom name="right_shoulder" type="sphere" size="0.07" material="robot_joint"/>
+                        <joint name="right_shoulder_pitch" type="hinge" axis="0 1 0" range="-3.14 3.14"/>
+                        <joint name="right_shoulder_roll" type="hinge" axis="1 0 0" range="-1.57 1.57"/>
+                        <joint name="right_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.57 1.57"/>
+                        
+                        <body name="right_upper_arm" pos="0 -0.22 0">
+                            <geom name="right_upper_arm_geom" type="capsule" size="0.045 0.15" material="robot_arm"/>
+                            
+                            <body name="right_elbow_base" pos="0 -0.25 0">
+                                <geom name="right_elbow" type="sphere" size="0.06" material="robot_joint"/>
+                                <joint name="right_elbow" type="hinge" axis="1 0 0" range="0 2.5"/>
+                                
+                                <body name="right_forearm" pos="0 -0.18 0">
+                                    <geom name="right_forearm_geom" type="capsule" size="0.04 0.12" material="robot_arm"/>
+                                    
+                                    <body name="right_wrist_base" pos="0 -0.18 0">
+                                        <geom name="right_wrist" type="sphere" size="0.05" material="robot_joint"/>
+                                        <joint name="right_wrist_pitch" type="hinge" axis="0 1 0" range="-1.57 1.57"/>
+                                        <joint name="right_wrist_roll" type="hinge" axis="1 0 0" range="-1.57 1.57"/>
+                                        <joint name="right_wrist_yaw" type="hinge" axis="0 0 1" range="-1.57 1.57"/>
+                                        
+                                        <body name="right_hand" pos="0 -0.08 0">
+                                            <geom name="right_palm" type="box" size="0.04 0.07 0.02" material="robot_hand"/>
+                                            
+                                            <!-- Right fingers -->
+                                            <body name="right_thumb" pos="-0.035 -0.04 0">
+                                                <geom name="right_thumb_seg1" type="capsule" size="0.012 0.02" material="robot_joint"/>
+                                                <joint name="right_thumb_base" type="hinge" axis="0 0 1" range="-1.2 0"/>
+                                                <body name="right_thumb_tip" pos="-0.02 -0.02 0">
+                                                    <geom name="right_thumb_seg2" type="capsule" size="0.01 0.015" material="robot_joint"/>
+                                                    <joint name="right_thumb_tip" type="hinge" axis="1 0 0" range="0 1.0"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="right_index" pos="-0.02 -0.07 0">
+                                                <geom name="right_index_seg1" type="capsule" size="0.01 0.025" material="robot_joint"/>
+                                                <joint name="right_index_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="right_index_tip" pos="0 -0.025 0">
+                                                    <geom name="right_index_seg2" type="capsule" size="0.008 0.02" material="robot_joint"/>
+                                                    <joint name="right_index_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="right_middle" pos="0 -0.075 0">
+                                                <geom name="right_middle_seg1" type="capsule" size="0.01 0.028" material="robot_joint"/>
+                                                <joint name="right_middle_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="right_middle_tip" pos="0 -0.028 0">
+                                                    <geom name="right_middle_seg2" type="capsule" size="0.008 0.022" material="robot_joint"/>
+                                                    <joint name="right_middle_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                            
+                                            <body name="right_ring" pos="0.02 -0.07 0">
+                                                <geom name="right_ring_seg1" type="capsule" size="0.01 0.025" material="robot_joint"/>
+                                                <joint name="right_ring_base" type="hinge" axis="1 0 0" range="0 1.5"/>
+                                                <body name="right_ring_tip" pos="0 -0.025 0">
+                                                    <geom name="right_ring_seg2" type="capsule" size="0.008 0.02" material="robot_joint"/>
+                                                    <joint name="right_ring_tip" type="hinge" axis="1 0 0" range="0 1.2"/>
+                                                </body>
+                                            </body>
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </worldbody>
+            
+            <actuator>
+                <!-- Head -->
+                <motor name="head_pan_motor" joint="head_pan" gear="1"/>
+                <motor name="head_tilt_motor" joint="head_tilt" gear="1"/>
+                
+                <!-- Left arm -->
+                <motor name="left_shoulder_pitch_motor" joint="left_shoulder_pitch" gear="1"/>
+                <motor name="left_shoulder_roll_motor" joint="left_shoulder_roll" gear="1"/>
+                <motor name="left_shoulder_yaw_motor" joint="left_shoulder_yaw" gear="1"/>
+                <motor name="left_elbow_motor" joint="left_elbow" gear="1"/>
+                <motor name="left_wrist_pitch_motor" joint="left_wrist_pitch" gear="1"/>
+                <motor name="left_wrist_roll_motor" joint="left_wrist_roll" gear="1"/>
+                <motor name="left_wrist_yaw_motor" joint="left_wrist_yaw" gear="1"/>
+                <motor name="left_thumb_base_motor" joint="left_thumb_base" gear="0.1"/>
+                <motor name="left_thumb_tip_motor" joint="left_thumb_tip" gear="0.1"/>
+                <motor name="left_index_base_motor" joint="left_index_base" gear="0.1"/>
+                <motor name="left_index_tip_motor" joint="left_index_tip" gear="0.1"/>
+                <motor name="left_middle_base_motor" joint="left_middle_base" gear="0.1"/>
+                <motor name="left_middle_tip_motor" joint="left_middle_tip" gear="0.1"/>
+                <motor name="left_ring_base_motor" joint="left_ring_base" gear="0.1"/>
+                <motor name="left_ring_tip_motor" joint="left_ring_tip" gear="0.1"/>
+                
+                <!-- Right arm -->
+                <motor name="right_shoulder_pitch_motor" joint="right_shoulder_pitch" gear="1"/>
+                <motor name="right_shoulder_roll_motor" joint="right_shoulder_roll" gear="1"/>
+                <motor name="right_shoulder_yaw_motor" joint="right_shoulder_yaw" gear="1"/>
+                <motor name="right_elbow_motor" joint="right_elbow" gear="1"/>
+                <motor name="right_wrist_pitch_motor" joint="right_wrist_pitch" gear="1"/>
+                <motor name="right_wrist_roll_motor" joint="right_wrist_roll" gear="1"/>
+                <motor name="right_wrist_yaw_motor" joint="right_wrist_yaw" gear="1"/>
+                <motor name="right_thumb_base_motor" joint="right_thumb_base" gear="0.1"/>
+                <motor name="right_thumb_tip_motor" joint="right_thumb_tip" gear="0.1"/>
+                <motor name="right_index_base_motor" joint="right_index_base" gear="0.1"/>
+                <motor name="right_index_tip_motor" joint="right_index_tip" gear="0.1"/>
+                <motor name="right_middle_base_motor" joint="right_middle_base" gear="0.1"/>
+                <motor name="right_middle_tip_motor" joint="right_middle_tip" gear="0.1"/>
+                <motor name="right_ring_base_motor" joint="right_ring_base" gear="0.1"/>
+                <motor name="right_ring_tip_motor" joint="right_ring_tip" gear="0.1"/>
+            </actuator>
+        </mujoco>
+        

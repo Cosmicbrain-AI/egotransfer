@@ -1,0 +1,28 @@
+{
+  "conversion_summary": {
+    "total_datasets": 2,
+    "total_frames": 219,
+    "datasets": [
+      {
+        "dataset_path": "lerobot_datasets/human_grasping",
+        "frames": 119,
+        "has_video": true,
+        "files": {
+          "episode_data": "lerobot_datasets/human_grasping/data/human_demo_grasping.parquet",
+          "video": "lerobot_datasets/human_grasping/videos/human_demo_grasping.mp4",
+          "metadata": "lerobot_datasets/human_grasping/meta.json"
+        }
+      },
+      {
+        "dataset_path": "lerobot_datasets/simulation_demo",
+        "frames": 100,
+        "has_video": true,
+        "files": {
+          "episode_data": "lerobot_datasets/simulation_demo/data/sample_demo_left.parquet",
+          "video": "lerobot_datasets/simulation_demo/videos/sample_demo_left.mp4",
+          "metadata": "lerobot_datasets/simulation_demo/meta.json"
+        }
+      }
+    ]
+  }
+}
